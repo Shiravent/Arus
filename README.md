@@ -1,6 +1,6 @@
 # Arus
 
-> A cross-platform personal finance tracker built with Flutter. Offline-first, privacy-focused, and designed for how people in Indonesia actually manage their money.
+> A cross-platform personal finance tracker built with Flutter. Offline-first, privacy-focused.
 
 <!-- Badges: replace USER/REPO with your own -->
 
