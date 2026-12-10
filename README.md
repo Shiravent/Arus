@@ -1,17 +1,9 @@
-# arus
+# Arus
 
-A new Flutter project.
+> A cross-platform personal finance tracker built with Flutter. Offline-first, privacy-focused, and designed for how people in Indonesia actually manage their money.
 
-## Getting Started
+<!-- Badges: replace USER/REPO with your own -->
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
+![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart)
+![License](https://img.shields.io/badge/license-MIT-green)
