@@ -11,43 +11,47 @@ class MainPage extends GetView<HomeController> {
   const MainPage({super.key});
 
   static const _pages = [HomeView(), FundsView(), HistoryView()]; // view pages
-
-  // margin bottom nav
-  final double _x = 8;
-  final double _y = 8;
-
-  final double _radius = 17.5; // bottom nav radius
+  static const _navTabs = [
+    CupertinoIcons.home,
+    Icons.account_balance_wallet_outlined,
+    Icons.history_outlined,
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: PageView(
-          controller: controller.pageController,
-          onPageChanged: (i) => controller.pageIndex.value = i,
-          // padEnds: true,
-          children: _pages,
+        child: Obx(
+          () =>
+              IndexedStack(index: controller.pageIndex.value, children: _pages),
         ),
       ),
 
-      bottomNavigationBar: Obx(
-        () => ConstrainedBox(
-          constraints: BoxConstraints(minHeight: 70),
-          child: Container(
-            margin: EdgeInsets.fromLTRB(_x, 0, _x, _y),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_radius),
-              color: Colors.blueGrey.shade900,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _bottomNavItem(0, CupertinoIcons.home),
-                _bottomNavItem(1, Icons.account_balance_wallet_outlined),
-                _bottomNavItem(2, Icons.history_rounded),
-              ],
-            ),
+      bottomNavigationBar: Obx(() => _bottomNav(_navTabs)),
+    );
+  }
+
+  Widget _bottomNav(List<IconData> items) {
+    // margin bottom nav
+    final double x = 8;
+    final double y = 8;
+
+    final double radius = 25; // bottom nav radius
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: 70),
+      child: Container(
+        margin: EdgeInsets.fromLTRB(x, 0, x, y),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          color: Colors.blueGrey.shade900,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: List.generate(
+            items.length,
+            (i) => _bottomNavItem(i, _navTabs[i]),
           ),
         ),
       ),
@@ -62,7 +66,7 @@ class MainPage extends GetView<HomeController> {
       curve: Curves.easeOut,
       transform: Matrix4.translationValues(0, isActive ? -5 : 0, 0),
       child: GestureDetector(
-        onTap: () => controller.changePageIndex(index),
+        onTap: () => controller.pageIndex.value = index,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
           width: 52,
