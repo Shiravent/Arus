@@ -53,7 +53,7 @@ class Wallets extends Table {
       boolean().withDefault(const Constant(false))(); // deleted = arhived
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
-  DateTimeColumn get deletedAt => dateTime().nullable()();
+  // DateTimeColumn get deletedAt => dateTime().nullable()(); // Ga kepake, mending soft delete
 
   @override
   Set<Column> get primaryKey => {id};
@@ -71,7 +71,7 @@ class Categories extends Table {
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get deletedAt => dateTime().nullable()();
+  // DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -96,7 +96,7 @@ class TransactionEntries extends Table {
   DateTimeColumn get date => dateTime()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  DateTimeColumn get deletedAt => dateTime().nullable()();
+  // DateTimeColumn get deletedAt => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

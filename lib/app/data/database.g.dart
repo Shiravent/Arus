@@ -102,17 +102,6 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -123,7 +112,6 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
     isArchived,
     createdAt,
     updatedAt,
-    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -181,12 +169,6 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -230,10 +212,6 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
     );
   }
 
@@ -255,7 +233,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
   final bool isArchived;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final DateTime? deletedAt;
   const Wallet({
     required this.id,
     required this.name,
@@ -265,7 +242,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     required this.isArchived,
     required this.createdAt,
     this.updatedAt,
-    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -282,9 +258,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
     return map;
   }
 
@@ -300,9 +273,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
     );
   }
 
@@ -322,7 +292,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -339,7 +308,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       'isArchived': serializer.toJson<bool>(isArchived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -352,7 +320,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     bool? isArchived,
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
-    Value<DateTime?> deletedAt = const Value.absent(),
   }) => Wallet(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -362,7 +329,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     isArchived: isArchived ?? this.isArchived,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Wallet copyWithCompanion(WalletsCompanion data) {
     return Wallet(
@@ -378,7 +344,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           : this.isArchived,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -392,8 +357,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           ..write('initialBalance: $initialBalance, ')
           ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -408,7 +372,6 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     isArchived,
     createdAt,
     updatedAt,
-    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -421,8 +384,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           other.initialBalance == this.initialBalance &&
           other.isArchived == this.isArchived &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.updatedAt == this.updatedAt);
 }
 
 class WalletsCompanion extends UpdateCompanion<Wallet> {
@@ -434,7 +396,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
   final Value<bool> isArchived;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
-  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const WalletsCompanion({
     this.id = const Value.absent(),
@@ -445,7 +406,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     this.isArchived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WalletsCompanion.insert({
@@ -457,7 +417,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     this.isArchived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : name = Value(name),
        type = Value(type);
@@ -470,7 +429,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     Expression<bool>? isArchived,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -482,7 +440,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
       if (isArchived != null) 'is_archived': isArchived,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -496,7 +453,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     Value<bool>? isArchived,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
-    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return WalletsCompanion(
@@ -508,7 +464,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -542,9 +497,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -562,7 +514,6 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
           ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -666,17 +617,6 @@ class $CategoriesTable extends Categories
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -687,7 +627,6 @@ class $CategoriesTable extends Categories
     isArchived,
     createdAt,
     updatedAt,
-    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -742,12 +681,6 @@ class $CategoriesTable extends Categories
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -791,10 +724,6 @@ class $CategoriesTable extends Categories
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
     );
   }
 
@@ -816,7 +745,6 @@ class Category extends DataClass implements Insertable<Category> {
   final bool isArchived;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final DateTime? deletedAt;
   const Category({
     required this.id,
     required this.name,
@@ -826,7 +754,6 @@ class Category extends DataClass implements Insertable<Category> {
     required this.isArchived,
     required this.createdAt,
     required this.updatedAt,
-    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -847,9 +774,6 @@ class Category extends DataClass implements Insertable<Category> {
     map['is_archived'] = Variable<bool>(isArchived);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
     return map;
   }
 
@@ -865,9 +789,6 @@ class Category extends DataClass implements Insertable<Category> {
       isArchived: Value(isArchived),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
     );
   }
 
@@ -887,7 +808,6 @@ class Category extends DataClass implements Insertable<Category> {
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -904,7 +824,6 @@ class Category extends DataClass implements Insertable<Category> {
       'isArchived': serializer.toJson<bool>(isArchived),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -917,7 +836,6 @@ class Category extends DataClass implements Insertable<Category> {
     bool? isArchived,
     DateTime? createdAt,
     DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
   }) => Category(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -927,7 +845,6 @@ class Category extends DataClass implements Insertable<Category> {
     isArchived: isArchived ?? this.isArchived,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
@@ -941,7 +858,6 @@ class Category extends DataClass implements Insertable<Category> {
           : this.isArchived,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -955,8 +871,7 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('iconColor: $iconColor, ')
           ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -971,7 +886,6 @@ class Category extends DataClass implements Insertable<Category> {
     isArchived,
     createdAt,
     updatedAt,
-    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -984,8 +898,7 @@ class Category extends DataClass implements Insertable<Category> {
           other.iconColor == this.iconColor &&
           other.isArchived == this.isArchived &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.updatedAt == this.updatedAt);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
@@ -997,7 +910,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<bool> isArchived;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
@@ -1008,7 +920,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.isArchived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -1020,7 +931,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.isArchived = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : name = Value(name),
        type = Value(type);
@@ -1033,7 +943,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<bool>? isArchived,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1045,7 +954,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (isArchived != null) 'is_archived': isArchived,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1059,7 +967,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Value<bool>? isArchived,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
@@ -1071,7 +978,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       isArchived: isArchived ?? this.isArchived,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1105,9 +1011,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1125,7 +1028,6 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('isArchived: $isArchived, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1260,17 +1162,6 @@ class $TransactionEntriesTable extends TransactionEntries
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1284,7 +1175,6 @@ class $TransactionEntriesTable extends TransactionEntries
     date,
     createdAt,
     updatedAt,
-    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1363,12 +1253,6 @@ class $TransactionEntriesTable extends TransactionEntries
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -1424,10 +1308,6 @@ class $TransactionEntriesTable extends TransactionEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
     );
   }
 
@@ -1453,7 +1333,6 @@ class TransactionEntry extends DataClass
   final DateTime date;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final DateTime? deletedAt;
   const TransactionEntry({
     required this.id,
     required this.walletId,
@@ -1466,7 +1345,6 @@ class TransactionEntry extends DataClass
     required this.date,
     required this.createdAt,
     required this.updatedAt,
-    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1492,9 +1370,6 @@ class TransactionEntry extends DataClass
     map['date'] = Variable<DateTime>(date);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
     return map;
   }
 
@@ -1515,9 +1390,6 @@ class TransactionEntry extends DataClass
       date: Value(date),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
     );
   }
 
@@ -1540,7 +1412,6 @@ class TransactionEntry extends DataClass
       date: serializer.fromJson<DateTime>(json['date']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -1560,7 +1431,6 @@ class TransactionEntry extends DataClass
       'date': serializer.toJson<DateTime>(date),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -1576,7 +1446,6 @@ class TransactionEntry extends DataClass
     DateTime? date,
     DateTime? createdAt,
     DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
   }) => TransactionEntry(
     id: id ?? this.id,
     walletId: walletId ?? this.walletId,
@@ -1589,7 +1458,6 @@ class TransactionEntry extends DataClass
     date: date ?? this.date,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   TransactionEntry copyWithCompanion(TransactionEntriesCompanion data) {
     return TransactionEntry(
@@ -1608,7 +1476,6 @@ class TransactionEntry extends DataClass
       date: data.date.present ? data.date.value : this.date,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -1625,8 +1492,7 @@ class TransactionEntry extends DataClass
           ..write('amount: $amount, ')
           ..write('date: $date, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -1644,7 +1510,6 @@ class TransactionEntry extends DataClass
     date,
     createdAt,
     updatedAt,
-    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -1660,8 +1525,7 @@ class TransactionEntry extends DataClass
           other.amount == this.amount &&
           other.date == this.date &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.updatedAt == this.updatedAt);
 }
 
 class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
@@ -1676,7 +1540,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
   final Value<DateTime> date;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const TransactionEntriesCompanion({
     this.id = const Value.absent(),
@@ -1690,7 +1553,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
     this.date = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionEntriesCompanion.insert({
@@ -1705,7 +1567,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
     required DateTime date,
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : walletId = Value(walletId),
        title = Value(title),
@@ -1724,7 +1585,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
     Expression<DateTime>? date,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1739,7 +1599,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
       if (date != null) 'date': date,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1756,7 +1615,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
     Value<DateTime>? date,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return TransactionEntriesCompanion(
@@ -1771,7 +1629,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
       date: date ?? this.date,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1814,9 +1671,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1837,7 +1691,6 @@ class TransactionEntriesCompanion extends UpdateCompanion<TransactionEntry> {
           ..write('date: $date, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2253,7 +2106,6 @@ typedef $$WalletsTableCreateCompanionBuilder = WalletsCompanion Function({
   Value<bool> isArchived,
   Value<DateTime> createdAt,
   Value<DateTime?> updatedAt,
-  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
@@ -2265,7 +2117,6 @@ typedef $$WalletsTableUpdateCompanionBuilder = WalletsCompanion Function({
   Value<bool> isArchived,
   Value<DateTime> createdAt,
   Value<DateTime?> updatedAt,
-  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 
@@ -2345,11 +2196,6 @@ class $$WalletsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
   Expression<bool> transactionEntriesRefs(
     Expression<bool> Function($$TransactionEntriesTableFilterComposer f) f,
   ) {
@@ -2424,11 +2270,6 @@ class $$WalletsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$WalletsTableAnnotationComposer
@@ -2467,9 +2308,6 @@ class $$WalletsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   Expression<T> transactionEntriesRefs<T extends Object>(
     Expression<T> Function($$TransactionEntriesTableAnnotationComposer a) f,
@@ -2534,7 +2372,6 @@ class $$WalletsTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion(
                 id: id,
@@ -2545,7 +2382,6 @@ class $$WalletsTableTableManager
                 isArchived: isArchived,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2558,7 +2394,6 @@ class $$WalletsTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletsCompanion.insert(
                 id: id,
@@ -2569,7 +2404,6 @@ class $$WalletsTableTableManager
                 isArchived: isArchived,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2639,7 +2473,6 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<bool> isArchived,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
@@ -2651,7 +2484,6 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<bool> isArchived,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 
@@ -2731,11 +2563,6 @@ class $$CategoriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
   Expression<bool> transactionEntriesRefs(
     Expression<bool> Function($$TransactionEntriesTableFilterComposer f) f,
   ) {
@@ -2810,11 +2637,6 @@ class $$CategoriesTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -2851,9 +2673,6 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   Expression<T> transactionEntriesRefs<T extends Object>(
     Expression<T> Function($$TransactionEntriesTableAnnotationComposer a) f,
@@ -2918,7 +2737,6 @@ class $$CategoriesTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
@@ -2929,7 +2747,6 @@ class $$CategoriesTableTableManager
                 isArchived: isArchived,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2942,7 +2759,6 @@ class $$CategoriesTableTableManager
                 Value<bool> isArchived = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
@@ -2953,7 +2769,6 @@ class $$CategoriesTableTableManager
                 isArchived: isArchived,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3028,7 +2843,6 @@ typedef $$TransactionEntriesTableCreateCompanionBuilder =
       required DateTime date,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
       Value<int> rowid,
     });
 typedef $$TransactionEntriesTableUpdateCompanionBuilder =
@@ -3044,7 +2858,6 @@ typedef $$TransactionEntriesTableUpdateCompanionBuilder =
       Value<DateTime> date,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
       Value<int> rowid,
     });
 
@@ -3168,11 +2981,6 @@ class $$TransactionEntriesTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3302,11 +3110,6 @@ class $$TransactionEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   $$WalletsTableOrderingComposer get walletId {
     final $$WalletsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3391,9 +3194,6 @@ class $$TransactionEntriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$WalletsTableAnnotationComposer get walletId {
     final $$WalletsTableAnnotationComposer composer = $composerBuilder(
@@ -3515,7 +3315,6 @@ class $$TransactionEntriesTableTableManager
                 Value<DateTime> date = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionEntriesCompanion(
                 id: id,
@@ -3529,7 +3328,6 @@ class $$TransactionEntriesTableTableManager
                 date: date,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3545,7 +3343,6 @@ class $$TransactionEntriesTableTableManager
                 required DateTime date,
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionEntriesCompanion.insert(
                 id: id,
@@ -3559,7 +3356,6 @@ class $$TransactionEntriesTableTableManager
                 date: date,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
