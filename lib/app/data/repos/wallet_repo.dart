@@ -1,6 +1,8 @@
 import 'package:arus/app/data/database.dart';
 import 'package:drift/drift.dart';
 
+enum WalletSort { newest, nameAsc, nameDesc, balanceAsc, balanceDesc }
+
 class WalletWithBalance {
   const WalletWithBalance({required this.wallet, required this.balance});
 
