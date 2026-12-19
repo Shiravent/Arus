@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../modules/add-wallet/bindings/add_wallet_binding.dart';
+import '../modules/add-wallet/views/add_wallet_view.dart';
 import '../modules/funds/bindings/funds_binding.dart';
 import '../modules/funds/views/funds_view.dart';
 import '../modules/history/bindings/history_binding.dart';
@@ -30,6 +32,11 @@ class AppPages {
       name: _Paths.HISTORY,
       page: () => const HistoryView(),
       binding: HistoryBinding(),
+    ),
+    GetPage(
+      name: _Paths.ADD_WALLET,
+      page: () => const AddWalletView(),
+      binding: AddWalletBinding(),
     ),
   ];
 }

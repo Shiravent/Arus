@@ -1,3 +1,4 @@
+import 'package:arus/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -61,9 +62,9 @@ class FundsView extends GetView<FundsController> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddSheet(context),
+        onPressed: () => Get.toNamed(Routes.ADD_WALLET),
         icon: const Icon(Icons.add),
-        label: const Text('Wallet'),
+        label: const Text('Add Wallet'),
       ),
     );
   }
@@ -278,7 +279,7 @@ class FundsView extends GetView<FundsController> {
           if (canAdd) ...[
             const SizedBox(height: 12),
             FilledButton.tonal(
-              onPressed: () => _showAddSheet(context),
+              onPressed: () => Get.toNamed(Routes.ADD_WALLET),
               child: const Text('Tambah wallet pertama'),
             ),
           ],
@@ -373,135 +374,5 @@ class FundsView extends GetView<FundsController> {
           ),
         ),
       );
-  }
-
-  // ----- Tambah wallet -----
-
-  Future<void> _showAddSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _AddWalletSheet(controller: controller),
-    );
-  }
-}
-
-class _AddWalletSheet extends StatefulWidget {
-  const _AddWalletSheet({required this.controller});
-
-  final FundsController controller;
-
-  @override
-  State<_AddWalletSheet> createState() => _AddWalletSheetState();
-}
-
-class _AddWalletSheetState extends State<_AddWalletSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameCtrl = TextEditingController();
-  final _balanceCtrl = TextEditingController();
-
-  WalletType _type = WalletType.bank;
-  bool _saving = false;
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _balanceCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _saving = true);
-    try {
-      // await widget.controller.addWallet(
-      //   name: _nameCtrl.text,
-      //   type: _type,
-      //   initialBalance: int.tryParse(_balanceCtrl.text) ?? 0,
-      // );
-      if (mounted) Navigator.of(context).pop();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        16 +
-            MediaQuery.viewInsetsOf(context)
-                .bottom, // naik saat keyboard muncul
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Tambah wallet', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameCtrl,
-              autofocus: true,
-              maxLength: 50,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nama wallet',
-                hintText: 'mis. BCA, GoPay, Dompet',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
-            ),
-            const SizedBox(height: 8),
-            Text('Tipe', style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final t in WalletType.values)
-                  ChoiceChip(
-                    avatar: Icon(t.icon, size: 18),
-                    label: Text(t.label),
-                    showCheckmark: false,
-                    selected: _type == t,
-                    onSelected: (_) => setState(() => _type = t),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _balanceCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                labelText: 'Saldo awal',
-                prefixText: 'Rp ',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saving ? null : _submit,
-                child: const Text('Simpan'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

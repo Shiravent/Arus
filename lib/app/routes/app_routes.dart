@@ -9,6 +9,7 @@ abstract class Routes {
   static const HOME = _Paths.HOME;
   static const FUNDS = _Paths.FUNDS;
   static const HISTORY = _Paths.HISTORY;
+  static const ADD_WALLET = _Paths.ADD_WALLET;
 }
 
 abstract class _Paths {
@@ -16,4 +17,5 @@ abstract class _Paths {
   static const HOME = '/home';
   static const FUNDS = '/funds';
   static const HISTORY = '/history';
+  static const ADD_WALLET = '/add-wallet';
 }
