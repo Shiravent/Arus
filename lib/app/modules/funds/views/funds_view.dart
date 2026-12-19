@@ -1,3 +1,4 @@
+import 'package:arus/app/core/widgets/undo_toast.dart';
 import 'package:arus/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -152,9 +153,7 @@ class FundsView extends GetView<FundsController> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    controller.showArchived.value
-                        ? 'Total saldo (diarsipkan)'
-                        : 'Total saldo',
+                    'Total saldo',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: Colors.white70,
                     ),
@@ -221,13 +220,6 @@ class FundsView extends GetView<FundsController> {
                 onSelected: (_) => controller.setTypeFilter(t),
               ),
             ],
-            const SizedBox(width: 16),
-            FilterChip(
-              avatar: const Icon(Icons.archive_outlined, size: 18),
-              label: const Text('Diarsipkan'),
-              selected: controller.showArchived.value,
-              onSelected: controller.setShowArchived,
-            ),
           ],
         ),
       ),
@@ -256,9 +248,7 @@ class FundsView extends GetView<FundsController> {
     final String message;
     var canAdd = false;
 
-    if (controller.showArchived.value) {
-      message = 'Tidak ada wallet yang diarsipkan';
-    } else if (controller.typeFilter.value != null) {
+    if (controller.typeFilter.value != null) {
       message = 'Tidak ada wallet dengan tipe ini';
     } else {
       message = 'Belum ada wallet';
@@ -292,87 +282,67 @@ class FundsView extends GetView<FundsController> {
     final wallet = item.wallet;
     final scheme = Theme.of(context).colorScheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: scheme.primaryContainer,
-          foregroundColor: scheme.onPrimaryContainer,
-          child: Icon(wallet.type.icon),
-        ),
-        title: Text(wallet.name),
-        subtitle: Text(wallet.type.label),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _rupiah(item.balance),
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: item.balance < 0 ? scheme.error : null,
-              ),
+    return Dismissible(
+      key: Key(wallet.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => _confirmDeleteWallet(context, wallet.name),
+      onDismissed: (_) {
+        final repo = Get.find<WalletRepo>();
+        repo.archiveWallet(wallet.id);
+
+        UndoToast.show(
+          context,
+          message: 'Dompet ${wallet.name} terhapus',
+          onUndo: () => repo.undoDeleteWallet(wallet.id),
+        );
+      },
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: scheme.primaryContainer,
+            foregroundColor: scheme.onPrimaryContainer,
+            child: Icon(wallet.type.icon),
+          ),
+          title: Text(wallet.name),
+          subtitle: Text(wallet.type.label),
+          trailing: Text(
+            _rupiah(item.balance),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: item.balance < 0 ? scheme.error : null,
             ),
-            IconButton(
-              tooltip: wallet.isArchived ? 'Pulihkan' : 'Arsipkan',
-              icon: Icon(
-                wallet.isArchived
-                    ? Icons.unarchive_outlined
-                    : Icons.archive_outlined,
-              ),
-              onPressed: () => {},
-              // wallet.isArchived
-              //     ? controller.restore(wallet.id)
-              //     : _archive(context, item),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  // ----- Arsipkan (dengan konfirmasi kalau saldo masih ada) -----
-
-  Future<void> _archive(BuildContext context, WalletWithBalance item) async {
-    if (item.balance != 0) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('Arsipkan ${item.wallet.name}?'),
-          content: Text(
-            'Saldo wallet ini masih ${_rupiah(item.balance)} dan tidak akan '
-            'dihitung di total saldo. Pindahkan dulu lewat transfer kalau '
-            'uangnya masih dipakai.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Arsipkan'),
-            ),
-          ],
+  Future<bool?> _confirmDeleteWallet(BuildContext context, String walletName) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.warning_amber_rounded),
+        title: const Text('Hapus dompet?'),
+        content: Text(
+          'Dompet "$walletName" akan dihapus. '
+          'Tindakan ini tidak dapat dibatalkan.',
         ),
-      );
-      if (ok != true) return;
-    }
-
-    // await controller.archive(item.wallet.id);
-    if (!context.mounted) return;
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${item.wallet.name} diarsipkan'),
-          action: SnackBarAction(
-            label: 'Urungkan',
-            onPressed: () =>
-                //  controller.restore(item.wallet.id)
-                {},
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
           ),
-        ),
-      );
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
   }
 }

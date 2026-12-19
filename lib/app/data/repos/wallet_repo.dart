@@ -35,7 +35,7 @@ class WalletRepo {
   }
 
   // READ
-  Stream<List<WalletWithBalance>> watchBalance() {
+  Stream<List<WalletWithBalance>> watchFunds() {
     final wallets = _db.wallets;
     final entries = _db.transactionEntries;
     final total = entries.amount.sum();
@@ -84,6 +84,13 @@ class WalletRepo {
     final result =
         await (_db.update(_db.wallets)..where((tbl) => tbl.id.equals(uid)))
             .write(WalletsCompanion(isArchived: Value(true)));
+    return result > 0;
+  }
+
+  Future<bool> undoDeleteWallet(String uid) async {
+    final result =
+        await (_db.update(_db.wallets)..where((tbl) => tbl.id.equals(uid)))
+            .write(WalletsCompanion(isArchived: Value(false)));
     return result > 0;
   }
 }
