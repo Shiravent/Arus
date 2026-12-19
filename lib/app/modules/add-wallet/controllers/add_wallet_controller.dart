@@ -32,14 +32,10 @@ class AddWalletController extends GetxController {
     isLoading.value = true;
 
     final name = nameController.text.trim();
+    final currency = currencyController.text.trim();
 
     try {
-      // await _repo.create(
-      //   name: name,
-      //   type: type.value!, // aman: sudah divalidasi di form
-      //   currency: currencyController.text,
-      //   initialBalance: initialBalance,
-      // );
+      await _repo.createWallet(name, type.value!, currency, initialBalance);
 
       Get.back();
       AppSnackbar.success('Wallet "$name" berhasil dibuat');

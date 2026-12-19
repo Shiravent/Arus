@@ -1,7 +1,7 @@
+import 'package:arus/app/core/helpers/rupiah_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 import 'package:arus/app/core/themes/app_colors.dart';
 import 'package:arus/app/data/database.dart';
@@ -100,7 +100,7 @@ class AddWalletView extends GetView<AddWalletController> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        _rupiah(controller.initialBalance),
+                        rupiah(controller.initialBalance),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           color: colors.onGradient,
                           fontWeight: FontWeight.bold,
@@ -181,7 +181,7 @@ class AddWalletView extends GetView<AddWalletController> {
     controller: controller.initialBalanceController,
     keyboardType: TextInputType.number,
     textInputAction: TextInputAction.done,
-    inputFormatters: [_ThousandsFormatter()],
+    inputFormatters: [ThousandsFormatter()],
     decoration: const InputDecoration(
       labelText: 'Saldo awal',
       prefixText: 'Rp ',
@@ -225,40 +225,4 @@ class AddWalletView extends GetView<AddWalletController> {
       ),
     ),
   );
-}
-
-// ---------- Helpers ----------
-
-final _rupiahFmt = NumberFormat.currency(
-  locale: 'id_ID',
-  symbol: 'Rp ',
-  decimalDigits: 0,
-);
-String _rupiah(int value) => _rupiahFmt.format(value);
-
-/// Memformat angka jadi 1.250.000 selama user mengetik.
-class _ThousandsFormatter extends TextInputFormatter {
-  final _fmt = NumberFormat.decimalPattern('id_ID');
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
-
-    if (digits.isEmpty) {
-      return const TextEditingValue(
-        text: '',
-        selection: TextSelection.collapsed(offset: 0),
-      );
-    }
-    if (digits.length > 15) return oldValue; // cegah overflow int
-
-    final text = _fmt.format(int.parse(digits));
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
 }
