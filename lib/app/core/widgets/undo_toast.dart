@@ -60,6 +60,7 @@ class _UndoToastWidgetState extends State<_UndoToastWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<Offset> _offset;
+
   Timer? _timer;
   bool _closing = false;
 
