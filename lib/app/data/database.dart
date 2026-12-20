@@ -77,7 +77,7 @@ class Categories extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-enum TransactionType { income, expense, transfer }
+enum TransactionType { income, expense, transfer, adjustment }
 
 @DataClassName('TransactionEntry')
 @TableIndex(name: 'idx_entries_wallet_date', columns: {#walletId, #date})
@@ -86,7 +86,8 @@ class TransactionEntries extends Table {
   TextColumn get id => text().clientDefault(() => const Uuid().v4())();
   TextColumn get walletId => text().references(Wallets, #id)();
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
-  TextColumn get transferId => text().nullable()();
+  TextColumn get transferId =>
+      text().nullable()(); // transfer target uid wallet
 
   TextColumn get title => text().withLength(min: 1, max: 100)();
   TextColumn get note => text().nullable()();

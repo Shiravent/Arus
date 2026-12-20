@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../modules/add-transaction/bindings/add_transaction_binding.dart';
+import '../modules/add-transaction/views/add_transaction_view.dart';
 import '../modules/add-wallet/bindings/add_wallet_binding.dart';
 import '../modules/add-wallet/views/add_wallet_view.dart';
 import '../modules/edit-wallet/bindings/edit_wallet_binding.dart';
@@ -44,6 +46,11 @@ class AppPages {
       name: _Paths.EDIT_WALLET,
       page: () => const EditWalletView(),
       binding: EditWalletBinding(),
+    ),
+    GetPage(
+      name: _Paths.ADD_TRANSACTION,
+      page: () => const AddTransactionView(),
+      binding: AddTransactionBinding(),
     ),
   ];
 }
