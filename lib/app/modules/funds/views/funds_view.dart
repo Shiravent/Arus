@@ -1,7 +1,7 @@
+import 'package:arus/app/core/helpers/wallet_helper.dart';
 import 'package:arus/app/core/widgets/undo_toast.dart';
 import 'package:arus/app/routes/app_pages.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
@@ -18,32 +18,6 @@ final _rupiahFmt = NumberFormat.currency(
 String _rupiah(int value) => _rupiahFmt.format(value);
 
 // ---------- Label & ikon per enum ----------
-
-extension WalletTypeX on WalletType {
-  String get label => switch (this) {
-    WalletType.cash => 'Cash',
-    WalletType.bank => 'Bank',
-    WalletType.ewallet => 'E-wallet',
-    WalletType.other => 'Lainnya',
-  };
-
-  IconData get icon => switch (this) {
-    WalletType.cash => Icons.payments_rounded,
-    WalletType.bank => Icons.account_balance_rounded,
-    WalletType.ewallet => Icons.account_balance_wallet_rounded,
-    WalletType.other => Icons.savings_rounded,
-  };
-}
-
-extension WalletSortX on WalletSort {
-  String get label => switch (this) {
-    WalletSort.nameAsc => 'Nama (A–Z)',
-    WalletSort.nameDesc => 'Nama (Z–A)',
-    WalletSort.balanceDesc => 'Saldo terbesar',
-    WalletSort.balanceAsc => 'Saldo terkecil',
-    WalletSort.newest => 'Terbaru',
-  };
-}
 
 // ---------- View ----------
 
@@ -296,21 +270,24 @@ class FundsView extends GetView<FundsController> {
           onUndo: () => repo.undoDeleteWallet(wallet.id),
         );
       },
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: scheme.primaryContainer,
-            foregroundColor: scheme.onPrimaryContainer,
-            child: Icon(wallet.type.icon),
-          ),
-          title: Text(wallet.name),
-          subtitle: Text(wallet.type.label),
-          trailing: Text(
-            _rupiah(item.balance),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: item.balance < 0 ? scheme.error : null,
+      child: GestureDetector(
+        onTap: () => Get.toNamed(Routes.EDIT_WALLET, arguments: item),
+        child: Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: scheme.primaryContainer,
+              foregroundColor: scheme.onPrimaryContainer,
+              child: Icon(wallet.type.icon),
+            ),
+            title: Text(wallet.name),
+            subtitle: Text(wallet.type.label),
+            trailing: Text(
+              _rupiah(item.balance),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: item.balance < 0 ? scheme.error : null,
+              ),
             ),
           ),
         ),

@@ -1,11 +1,11 @@
 import 'package:arus/app/core/helpers/rupiah_formatter.dart';
+import 'package:arus/app/core/helpers/wallet_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import 'package:arus/app/core/themes/app_colors.dart';
 import 'package:arus/app/data/database.dart';
-import 'package:arus/app/modules/funds/views/funds_view.dart' show WalletTypeX;
 
 import '../controllers/add_wallet_controller.dart';
 

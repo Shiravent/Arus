@@ -1,0 +1,225 @@
+import 'package:arus/app/core/helpers/rupiah_formatter.dart';
+import 'package:arus/app/core/helpers/wallet_helper.dart';
+import 'package:arus/app/core/themes/app_colors.dart';
+import 'package:arus/app/data/database.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'package:get/get.dart';
+
+import '../controllers/edit_wallet_controller.dart';
+
+import '';
+
+class EditWalletView extends GetView<EditWalletController> {
+  const EditWalletView({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit wallet'), centerTitle: true),
+
+      body: Column(
+        children: [
+          Expanded(
+            child: Form(
+              key: controller.formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                children: [
+                  _preview(context),
+                  const SizedBox(height: 24),
+                  _nameField(),
+                  const SizedBox(height: 20),
+                  _typeField(context),
+                  const SizedBox(height: 20),
+                  _balanceField(),
+                  const SizedBox(height: 20),
+                  _currencyField(),
+                ],
+              ),
+            ),
+          ),
+          _saveBar(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _preview(BuildContext context) {
+    final colors = context.appColors;
+    final theme = Theme.of(context);
+
+    return Obx(() {
+      final type = controller.type.value;
+
+      return ListenableBuilder(
+        listenable: Listenable.merge([
+          controller.nameController,
+          controller.initialBalanceController,
+        ]),
+        builder: (context, child) {
+          final name = controller.nameController.text.trim();
+
+          return Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: colors.balanceGradient,
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: colors.onGradient.withValues(alpha: 0.2),
+                  foregroundColor: colors.onGradient,
+                  child: Icon((type ?? WalletType.other).icon),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name.isEmpty ? 'Nama wallet' : name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: name.isEmpty
+                              ? colors.onGradientMuted
+                              : colors.onGradient,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        type?.label ?? 'Pilih tipe',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onGradientMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        rupiah(controller.initialBalance),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: colors.onGradient,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _nameField() => TextFormField(
+    controller: controller.nameController,
+    textCapitalization: TextCapitalization.words,
+    textInputAction: TextInputAction.next,
+    inputFormatters: [LengthLimitingTextInputFormatter(50)],
+    decoration: const InputDecoration(
+      labelText: 'Nama wallet',
+      hintText: 'mis. BCA, GoPay, Dompet',
+    ),
+    validator: (v) =>
+        (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
+  );
+
+  Widget _typeField(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return FormField<WalletType>(
+      validator: (_) =>
+          controller.type.value == null ? 'Pilih tipe wallet' : null,
+      builder: (state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Tipe', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Obx(
+            () => Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final t in WalletType.values)
+                  ChoiceChip(
+                    avatar: Icon(t.icon, size: 18),
+                    label: Text(t.label),
+                    showCheckmark: false,
+                    selected: controller.type.value == t,
+                    onSelected: (_) {
+                      controller.type.value = t;
+                      state.didChange(t); // hapus pesan error kalau ada
+                    },
+                  ),
+              ],
+            ),
+          ),
+          if (state.hasError)
+            Padding(
+              padding: const EdgeInsets.only(top: 8, left: 12),
+              child: Text(
+                state.errorText!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _balanceField() => TextFormField(
+    controller: controller.initialBalanceController,
+    keyboardType: TextInputType.number,
+    textInputAction: TextInputAction.done,
+    inputFormatters: [ThousandsFormatter()],
+    decoration: const InputDecoration(
+      labelText: 'Saldo awal',
+      prefixText: 'Rp ',
+      helperText: 'Opsional. Kosongkan kalau mulai dari nol.',
+    ),
+  );
+
+  Widget _currencyField() => TextFormField(
+    controller: controller.currencyController,
+    readOnly: true,
+    decoration: const InputDecoration(
+      labelText: 'Mata uang',
+      suffixIcon: Icon(Icons.lock_outline_rounded),
+      helperText: 'Multi-currency menyusul.',
+    ),
+  );
+
+  // ----- Tombol simpan (menempel di bawah) -----
+
+  Widget _saveBar(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: Obx(
+          () => FilledButton(
+            onPressed: controller.isLoading.value
+                ? null
+                : controller.updateWallet,
+            child: controller.isLoading.value
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  )
+                : const Text('Simpan wallet'),
+          ),
+        ),
+      ),
+    ),
+  );
+}

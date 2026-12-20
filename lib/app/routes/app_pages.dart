@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../modules/add-wallet/bindings/add_wallet_binding.dart';
 import '../modules/add-wallet/views/add_wallet_view.dart';
+import '../modules/edit-wallet/bindings/edit_wallet_binding.dart';
+import '../modules/edit-wallet/views/edit_wallet_view.dart';
 import '../modules/funds/bindings/funds_binding.dart';
 import '../modules/funds/views/funds_view.dart';
 import '../modules/history/bindings/history_binding.dart';
@@ -37,6 +39,11 @@ class AppPages {
       name: _Paths.ADD_WALLET,
       page: () => const AddWalletView(),
       binding: AddWalletBinding(),
+    ),
+    GetPage(
+      name: _Paths.EDIT_WALLET,
+      page: () => const EditWalletView(),
+      binding: EditWalletBinding(),
     ),
   ];
 }
